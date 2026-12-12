@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertCircle,
   ArrowUp,
+  ChevronRight,
   Menu,
   Sparkles,
   Square,
@@ -88,6 +89,7 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [inspectServer, setInspectServer] = useState<ServerName | null>(null)
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
   const abortRef = useRef<AbortController | null>(null)
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
@@ -384,7 +386,11 @@ export function App() {
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-surface-950 text-slate-100">
       {/* Desktop Sidebar */}
-      <div className="hidden md:flex h-full">
+      <div
+        className={`hidden md:flex h-full overflow-hidden transition-all duration-200 ${
+          sidebarCollapsed ? 'w-0' : 'w-72'
+        }`}
+      >
         <Sidebar
           conversations={conversations}
           activeConversationId={activeConversationId}
@@ -401,6 +407,7 @@ export function App() {
           onReconnectServer={handleReconnectServer}
           onInspectServer={(srv) => setInspectServer(srv)}
           onOpenSettings={() => setSettingsOpen(true)}
+          onCollapse={() => setSidebarCollapsed(true)}
         />
       </div>
 
@@ -425,23 +432,36 @@ export function App() {
               onReconnectServer={handleReconnectServer}
               onInspectServer={(srv) => setInspectServer(srv)}
               onOpenSettings={() => setSettingsOpen(true)}
+              onCollapse={() => setMobileSidebarOpen(false)}
             />
           </div>
         </div>
       )}
 
       {/* Main Chat Pane */}
-      <main className="flex flex-1 flex-col min-w-0 h-full">
-        {/* Mobile menu trigger on homepage */}
+      <main className="relative flex flex-1 flex-col min-w-0 h-full">
+        {/* Floating sidebar expand / mobile menu trigger on homepage */}
         {messages.length === 0 && (
-          <div className="md:hidden px-4 pt-3">
+          <div className={`absolute left-4 top-3 z-20 ${sidebarCollapsed ? 'flex' : 'flex md:hidden'}`}>
             <button
               type="button"
               onClick={() => setMobileSidebarOpen(true)}
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-surface-800"
+              className="md:hidden rounded-lg border border-surface-800 bg-surface-900 p-1.5 text-slate-400 hover:bg-surface-800 hover:text-slate-100 transition"
+              title="Open sidebar"
             >
               <Menu className="h-5 w-5" />
             </button>
+            {sidebarCollapsed && (
+              <button
+                type="button"
+                onClick={() => setSidebarCollapsed(false)}
+                className="hidden md:inline-flex items-center justify-center rounded-lg border border-surface-800 bg-surface-900 p-1.5 text-slate-400 hover:bg-surface-800 hover:text-slate-100 transition"
+                title="Expand sidebar"
+                aria-label="Expand sidebar"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            )}
           </div>
         )}
 
@@ -452,10 +472,22 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setMobileSidebarOpen(true)}
-                className="md:hidden rounded-lg p-1.5 text-slate-400 hover:bg-surface-800"
+                className="md:hidden rounded-lg border border-surface-800 bg-surface-900 p-1.5 text-slate-400 hover:bg-surface-800 hover:text-slate-100 transition"
+                title="Open sidebar"
               >
                 <Menu className="h-5 w-5" />
               </button>
+              {sidebarCollapsed && (
+                <button
+                  type="button"
+                  onClick={() => setSidebarCollapsed(false)}
+                  className="hidden md:inline-flex items-center justify-center rounded-lg border border-surface-800 bg-surface-900 p-1.5 text-slate-400 hover:bg-surface-800 hover:text-slate-100 transition"
+                  title="Expand sidebar"
+                  aria-label="Expand sidebar"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              )}
               <img
                 src="/nse-neo-icon.png"
                 alt="NSE Neo"
@@ -506,10 +538,10 @@ export function App() {
         )}
 
         {/* Messages Area */}
-        <div className="flex-1 overflow-y-auto px-4 py-6">
+        <div className="flex-1 overflow-y-auto px-4 py-5">
           <div className="mx-auto max-w-4xl space-y-6">
             {messages.length === 0 ? (
-              <div className="py-8 space-y-8">
+              <div className="py-4 space-y-6">
                 <div className="text-center space-y-3">
                   <img
                     src="/nse-neo-logo.png"

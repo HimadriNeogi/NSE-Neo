@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import {
   Check,
+  ChevronLeft,
   Database,
   Edit3,
   MessageSquare,
@@ -29,6 +30,7 @@ interface Props {
   onReconnectServer: (server: ServerName) => void
   onInspectServer: (server: ServerName) => void
   onOpenSettings: () => void
+  onCollapse?: () => void
 }
 
 export function Sidebar({
@@ -47,6 +49,7 @@ export function Sidebar({
   onReconnectServer,
   onInspectServer,
   onOpenSettings,
+  onCollapse,
 }: Props) {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingTitle, setEditingTitle] = useState('')
@@ -76,6 +79,17 @@ export function Sidebar({
             />
             <div className="text-base font-semibold text-slate-100 leading-tight">NSE Neo</div>
           </div>
+          {onCollapse && (
+            <button
+              type="button"
+              onClick={onCollapse}
+              className="rounded-lg border border-surface-800 bg-surface-900 p-1.5 text-slate-400 hover:bg-surface-800 hover:text-slate-100 transition"
+              title="Collapse sidebar"
+              aria-label="Collapse sidebar"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
         <button
