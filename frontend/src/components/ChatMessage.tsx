@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { Bot, Check, Copy, RefreshCw, User } from 'lucide-react'
+import { Check, Copy, Loader2, RefreshCw } from 'lucide-react'
 import type { MessageRecord, RoutingInfo } from '../types'
 import { FinancialCharts } from './FinancialCharts'
 import { ToolExecutionPanel } from './ToolExecutionPanel'
@@ -39,13 +39,8 @@ export function ChatMessage({
   if (isUser) {
     return (
       <div className="flex justify-end">
-        <div className="flex max-w-[85%] items-start gap-3">
-          <div className="rounded-2xl rounded-tr-sm bg-emerald-600/20 border border-emerald-500/30 px-4 py-3 text-sm text-slate-100 whitespace-pre-wrap leading-relaxed">
-            {message.content}
-          </div>
-          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-800 border border-surface-700 text-slate-300">
-            <User className="h-4 w-4" />
-          </div>
+        <div className="max-w-[82%] rounded-lg border border-surface-700 bg-surface-850 px-4 py-2.5 text-sm text-neutral-100 whitespace-pre-wrap leading-relaxed">
+          {message.content}
         </div>
       </div>
     )
@@ -53,9 +48,11 @@ export function ChatMessage({
 
   return (
     <div className="flex items-start gap-3">
-      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
-        <Bot className="h-4 w-4" />
-      </div>
+      <img
+        src="/nse-neo-icon.png"
+        alt="NSE Neo"
+        className="mt-1 h-5 w-5 shrink-0 object-contain"
+      />
 
       <div className="min-w-0 flex-1">
         {(message.tool_calls.length > 0 || activeRouting) && (
@@ -67,14 +64,14 @@ export function ChatMessage({
         )}
 
         {isStreaming && statusMessage && !message.content && (
-          <div className="mb-2 inline-flex items-center gap-2 rounded-lg bg-surface-900 border border-surface-700/80 px-3 py-1.5 text-xs text-emerald-300">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-            {statusMessage}
+          <div className="mb-2 inline-flex items-center gap-2 font-mono text-xs text-neutral-400">
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-500" />
+            <span>{statusMessage}</span>
           </div>
         )}
 
         {message.content && (
-          <div className="prose-finance text-sm text-slate-200 break-words">
+          <div className="prose-finance text-sm text-neutral-200 break-words">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
           </div>
         )}
@@ -84,14 +81,14 @@ export function ChatMessage({
         )}
 
         {!isStreaming && message.content && (
-          <div className="mt-2.5 flex items-center gap-2 text-xs text-slate-500">
+          <div className="mt-2.5 flex items-center gap-2 text-xs text-neutral-500">
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 hover:bg-surface-800 hover:text-slate-200 transition"
+              className="inline-flex items-center gap-1 rounded px-2 py-1 hover:bg-surface-850 hover:text-neutral-200 transition-colors"
               title="Copy response"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-accent-400" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? 'Copied' : 'Copy'}
             </button>
 
@@ -99,7 +96,7 @@ export function ChatMessage({
               <button
                 type="button"
                 onClick={onRegenerate}
-                className="inline-flex items-center gap-1 rounded-md px-2 py-1 hover:bg-surface-800 hover:text-slate-200 transition"
+                className="inline-flex items-center gap-1 rounded px-2 py-1 hover:bg-surface-850 hover:text-neutral-200 transition-colors"
                 title="Regenerate response"
               >
                 <RefreshCw className="h-3.5 w-3.5" />

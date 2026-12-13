@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, Key, Loader2, RefreshCw, X, Zap } from 'lucide-react'
+import { CheckCircle2, Loader2, RefreshCw } from 'lucide-react'
 import { probeProviderModels } from '../services/api'
 import type { LLMProvider, LLMProviderPreset, LLMProviderUpsertPayload } from '../types'
+import { Button, ModalShell, SelectInput, TextInput } from './ui'
 
 interface Props {
   isOpen: boolean
@@ -160,230 +161,193 @@ export function SettingsModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-2xl rounded-2xl border border-surface-700 bg-surface-900 shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between border-b border-surface-800 px-5 py-4">
-          <div>
-            <h2 className="text-base font-semibold text-slate-100">LLM Provider Configuration</h2>
-            <p className="text-xs text-slate-400">
-              OpenAI-compatible providers. Keys stay on the local backend and are never exposed to React.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-surface-800 hover:text-slate-100"
-          >
-            <X className="h-4 w-4" />
-          </button>
+    <ModalShell
+      title="LLM Provider Configuration"
+      subtitle="API keys remain on the local backend."
+      onClose={onClose}
+    >
+      <form onSubmit={handleSave} className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div className="flex flex-wrap gap-1.5">
+          {presets.map((preset) => {
+            const p = providers.find((item) => item.id === preset.id)
+            const active = selectedId === preset.id
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => applyPreset(preset)}
+                className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  active
+                    ? 'border-accent-500 bg-accent-500/10 text-accent-400'
+                    : 'border-surface-700 bg-surface-950 text-neutral-300 hover:bg-surface-850'
+                }`}
+              >
+                {preset.name}
+                {p?.is_active && <span className="ml-1.5 text-[10px] text-accent-400">●</span>}
+              </button>
+            )
+          })}
         </div>
 
-        <form onSubmit={handleSave} className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
-          {/* Provider Tabs */}
-          <div className="flex flex-wrap gap-2">
-            {presets.map((preset) => {
-              const p = providers.find((item) => item.id === preset.id)
-              const active = selectedId === preset.id
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => applyPreset(preset)}
-                  className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                    active
-                      ? 'border-emerald-500 bg-emerald-500/15 text-emerald-300'
-                      : 'border-surface-700 bg-surface-950 text-slate-300 hover:bg-surface-800'
-                  }`}
-                >
-                  {preset.name}
-                  {p?.is_active && <span className="ml-1.5 text-[10px] text-emerald-400">●</span>}
-                </button>
-              )
-            })}
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Provider Name</label>
-              <input
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-lg border border-surface-700 bg-surface-950 px-3 py-2 text-xs text-slate-100 focus:border-emerald-500 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-medium text-slate-300">Model Identifier</label>
-                <div className="flex items-center gap-2">
-                  {availableModels.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setCustomModelMode((v) => !v)}
-                      className="text-[11px] text-emerald-400 hover:text-emerald-300"
-                    >
-                      {customModelMode ? 'Use dropdown' : 'Type custom'}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    disabled={loadingModels}
-                    onClick={() => fetchModelsFor(selectedId, baseUrl, apiKey, model)}
-                    className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-emerald-400 disabled:opacity-50"
-                    title="Fetch available models from provider /models endpoint"
-                  >
-                    <RefreshCw className={`h-3 w-3 ${loadingModels ? 'animate-spin' : ''}`} />
-                    Fetch
-                  </button>
-                </div>
-              </div>
-
-              {!customModelMode && availableModels.length > 0 ? (
-                <select
-                  value={model}
-                  onChange={(e) => {
-                    if (e.target.value === '__custom__') {
-                      setCustomModelMode(true)
-                    } else {
-                      setModel(e.target.value)
-                    }
-                  }}
-                  className="w-full rounded-lg border border-surface-700 bg-surface-950 px-3 py-2 text-xs text-slate-100 focus:border-emerald-500 focus:outline-none"
-                >
-                  {availableModels.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                  <option value="__custom__">Enter custom model ID...</option>
-                </select>
-              ) : (
-                <input
-                  required
-                  value={model}
-                  onChange={(e) => setModel(e.target.value)}
-                  placeholder="e.g. openai/gpt-4o-mini"
-                  className="w-full rounded-lg border border-surface-700 bg-surface-950 px-3 py-2 text-xs text-slate-100 focus:border-emerald-500 focus:outline-none"
-                />
-              )}
-            </div>
-          </div>
-
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">API Base URL</label>
-            <input
-              required
-              value={baseUrl}
-              onChange={(e) => setBaseUrl(e.target.value)}
-              placeholder="https://openrouter.ai/api/v1"
-              className="w-full rounded-lg border border-surface-700 bg-surface-950 px-3 py-2 text-xs text-slate-100 focus:border-emerald-500 focus:outline-none"
-            />
+            <label className="block text-xs font-medium text-neutral-300 mb-1">Provider Name</label>
+            <TextInput required value={name} onChange={(e) => setName(e.target.value)} />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="flex items-center gap-1 text-xs font-medium text-slate-300">
-                <Key className="h-3.5 w-3.5 text-slate-400" />
-                API Key
-              </label>
-              {currentExisting?.has_api_key && (
-                <span className="text-[11px] text-emerald-400">
-                  Saved: {currentExisting.api_key_masked}
-                </span>
-              )}
-            </div>
-            <input
-              type="password"
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
-              placeholder={
-                currentExisting?.has_api_key
-                  ? 'Leave blank to keep existing key'
-                  : 'Paste API key (or configure in backend/.env)'
-              }
-              className="w-full rounded-lg border border-surface-700 bg-surface-950 px-3 py-2 text-xs text-slate-100 focus:border-emerald-500 focus:outline-none"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
-                Temperature ({temperature.toFixed(2)})
-              </label>
-              <input
-                type="range"
-                min="0"
-                max="1.5"
-                step="0.05"
-                value={temperature}
-                onChange={(e) => setTemperature(parseFloat(e.target.value))}
-                className="w-full accent-emerald-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Max Output Tokens</label>
-              <input
-                type="number"
-                min={256}
-                max={32768}
-                step={256}
-                value={maxTokens}
-                onChange={(e) => setMaxTokens(parseInt(e.target.value || '4096', 10))}
-                className="w-full rounded-lg border border-surface-700 bg-surface-950 px-3 py-2 text-xs text-slate-100 focus:border-emerald-500 focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <label className="flex items-start gap-2.5 rounded-lg border border-surface-800 bg-surface-950/70 p-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={supportsNativeTools}
-              onChange={(e) => setSupportsNativeTools(e.target.checked)}
-              className="mt-0.5 accent-emerald-500"
-            />
-            <div className="text-xs">
-              <div className="font-medium text-slate-200">Native OpenAI Tool Calling</div>
-              <div className="text-slate-400">
-                Uncheck if the provider/model does not support native `tools` — NSE Neo will automatically use its schema-validated JSON fallback protocol.
+              <label className="block text-xs font-medium text-neutral-300">Model Identifier</label>
+              <div className="flex items-center gap-2">
+                {availableModels.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setCustomModelMode((v) => !v)}
+                    className="text-[11px] text-accent-400 hover:text-accent-500"
+                  >
+                    {customModelMode ? 'Dropdown' : 'Custom'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={loadingModels}
+                  onClick={() => fetchModelsFor(selectedId, baseUrl, apiKey, model)}
+                  className="inline-flex items-center gap-1 text-[11px] text-neutral-400 hover:text-accent-400 disabled:opacity-50"
+                  title="Fetch available models"
+                >
+                  <RefreshCw className={`h-3 w-3 ${loadingModels ? 'animate-spin' : ''}`} />
+                  Fetch
+                </button>
               </div>
             </div>
-          </label>
 
-          {feedback && (
-            <div
-              className={`rounded-lg border px-3 py-2 text-xs ${
-                feedback.type === 'ok'
-                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                  : 'border-rose-500/40 bg-rose-500/10 text-rose-300'
-              }`}
-            >
-              {feedback.text}
-            </div>
-          )}
-
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-800">
-            <button
-              type="button"
-              disabled={testing || saving}
-              onClick={handleTest}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-surface-700 bg-surface-800 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-surface-700 disabled:opacity-50"
-            >
-              {testing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Zap className="h-3.5 w-3.5 text-amber-400" />}
-              Test Connection
-            </button>
-            <button
-              type="submit"
-              disabled={saving || testing}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
-            >
-              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
-              Save & Activate
-            </button>
+            {!customModelMode && availableModels.length > 0 ? (
+              <SelectInput
+                value={model}
+                onChange={(e) => {
+                  if (e.target.value === '__custom__') {
+                    setCustomModelMode(true)
+                  } else {
+                    setModel(e.target.value)
+                  }
+                }}
+              >
+                {availableModels.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+                <option value="__custom__">Enter custom model ID...</option>
+              </SelectInput>
+            ) : (
+              <TextInput
+                required
+                value={model}
+                onChange={(e) => setModel(e.target.value)}
+                placeholder="e.g. openai/gpt-4o-mini"
+              />
+            )}
           </div>
-        </form>
-      </div>
-    </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-neutral-300 mb-1">API Base URL</label>
+          <TextInput
+            required
+            value={baseUrl}
+            onChange={(e) => setBaseUrl(e.target.value)}
+            placeholder="https://openrouter.ai/api/v1"
+          />
+        </div>
+
+        <div>
+          <div className="flex items-center justify-between mb-1">
+            <label className="text-xs font-medium text-neutral-300">API Key</label>
+            {currentExisting?.has_api_key && (
+              <span className="font-mono text-[11px] text-accent-400">
+                {currentExisting.api_key_masked}
+              </span>
+            )}
+          </div>
+          <TextInput
+            type="password"
+            value={apiKey}
+            onChange={(e) => setApiKey(e.target.value)}
+            placeholder={
+              currentExisting?.has_api_key
+                ? 'Leave blank to keep existing key'
+                : 'Paste API key'
+            }
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="block text-xs font-medium text-neutral-300 mb-1">
+              Temperature ({temperature.toFixed(2)})
+            </label>
+            <input
+              type="range"
+              min="0"
+              max="1.5"
+              step="0.05"
+              value={temperature}
+              onChange={(e) => setTemperature(parseFloat(e.target.value))}
+              className="w-full accent-accent-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-neutral-300 mb-1">Max Output Tokens</label>
+            <TextInput
+              type="number"
+              min={256}
+              max={32768}
+              step={256}
+              value={maxTokens}
+              onChange={(e) => setMaxTokens(parseInt(e.target.value || '4096', 10))}
+            />
+          </div>
+        </div>
+
+        <label className="flex items-start gap-2.5 rounded-md border border-surface-800 bg-surface-950 p-3 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={supportsNativeTools}
+            onChange={(e) => setSupportsNativeTools(e.target.checked)}
+            className="mt-0.5 accent-accent-500"
+          />
+          <div className="text-xs">
+            <div className="font-medium text-neutral-200">Native OpenAI Tool Calling</div>
+            <div className="text-neutral-400">
+              Disable to use schema-validated JSON tool fallback.
+            </div>
+          </div>
+        </label>
+
+        {feedback && (
+          <div
+            className={`rounded-md border px-3 py-2 text-xs ${
+              feedback.type === 'ok'
+                ? 'border-accent-500/40 bg-accent-500/10 text-accent-400'
+                : 'border-rose-500/40 bg-rose-500/10 text-rose-300'
+            }`}
+          >
+            {feedback.text}
+          </div>
+        )}
+
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-surface-800">
+          <Button type="button" variant="secondary" disabled={testing || saving} onClick={handleTest}>
+            {testing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            Test Connection
+          </Button>
+          <Button type="submit" variant="primary" disabled={saving || testing}>
+            {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+            Save & Activate
+          </Button>
+        </div>
+      </form>
+    </ModalShell>
   )
 }

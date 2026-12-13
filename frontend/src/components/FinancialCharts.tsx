@@ -13,10 +13,9 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { BarChart3, Clock, Database } from 'lucide-react'
 import type { ChartPayload } from '../types'
 
-const LINE_COLORS = ['#10b981', '#38bdf8', '#f59e0b', '#a855f7', '#f43f5e']
+const LINE_COLORS = ['#10b981', '#e4e4e7', '#38bdf8', '#f59e0b', '#f43f5e']
 
 interface Props {
   charts: ChartPayload[]
@@ -35,41 +34,21 @@ export function FinancialCharts({ charts }: Props) {
 }
 
 function ChartCard({ chart }: { chart: ChartPayload }) {
+  const metaParts = [chart.unit, chart.date_range, chart.data_timestamp, chart.source_server].filter(Boolean)
+
   return (
-    <div className="rounded-xl border border-surface-700/80 bg-surface-900/90 p-4 shadow-sm">
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+    <div className="rounded-lg border border-surface-700 bg-surface-900 p-4">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-surface-800 pb-2.5">
         <div>
-          <div className="flex items-center gap-2">
-            <BarChart3 className="h-4 w-4 text-emerald-400" />
-            <h4 className="text-sm font-semibold text-slate-100">{chart.title}</h4>
-          </div>
-          {chart.subtitle && <p className="mt-0.5 text-xs text-slate-400">{chart.subtitle}</p>}
+          <h4 className="text-sm font-semibold text-neutral-100">{chart.title}</h4>
+          {chart.subtitle && <p className="mt-0.5 text-xs text-neutral-400">{chart.subtitle}</p>}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
-          {chart.unit && (
-            <span className="rounded bg-surface-800 px-2 py-0.5 border border-surface-700">
-              Unit: {chart.unit}
-            </span>
-          )}
-          {chart.date_range && (
-            <span className="rounded bg-surface-800 px-2 py-0.5 border border-surface-700">
-              {chart.date_range}
-            </span>
-          )}
-          {chart.data_timestamp && (
-            <span className="inline-flex items-center gap-1 rounded bg-surface-800 px-2 py-0.5 border border-surface-700">
-              <Clock className="h-3 w-3 text-slate-400" />
-              {chart.data_timestamp}
-            </span>
-          )}
-          {chart.source_server && (
-            <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-2 py-0.5 text-emerald-300 border border-emerald-500/30">
-              <Database className="h-3 w-3" />
-              {chart.source_server}
-            </span>
-          )}
-        </div>
+        {metaParts.length > 0 && (
+          <div className="font-mono text-[11px] text-neutral-400">
+            {metaParts.join(' · ')}
+          </div>
+        )}
       </div>
 
       {chart.chart_type === 'price_history' && <PriceHistoryChart chart={chart} />}
@@ -82,39 +61,35 @@ function ChartCard({ chart }: { chart: ChartPayload }) {
   )
 }
 
+const tooltipStyle = {
+  backgroundColor: '#131519',
+  borderColor: '#2c303a',
+  borderRadius: '6px',
+  fontSize: '12px',
+  color: '#f4f4f6',
+}
+
 function PriceHistoryChart({ chart }: { chart: ChartPayload }) {
   return (
     <div className="h-64 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={chart.data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-          <defs>
-            <linearGradient id={`grad-${chart.id}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
-              <stop offset="95%" stopColor="#10b981" stopOpacity={0.02} />
-            </linearGradient>
-          </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-          <XAxis dataKey="date" tick={{ fill: '#94a3b8', fontSize: 11 }} minTickGap={24} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#21242b" />
+          <XAxis dataKey="date" tick={{ fill: '#a1a1aa', fontSize: 11 }} minTickGap={24} />
           <YAxis
             domain={['auto', 'auto']}
-            tick={{ fill: '#94a3b8', fontSize: 11 }}
+            tick={{ fill: '#a1a1aa', fontSize: 11 }}
             width={65}
           />
-          <Tooltip
-            contentStyle={{
-              backgroundColor: '#0f172a',
-              borderColor: '#334155',
-              borderRadius: '0.5rem',
-              fontSize: '12px',
-            }}
-          />
+          <Tooltip contentStyle={tooltipStyle} />
           <Area
             type="monotone"
             dataKey="close"
             name="Close"
             stroke="#10b981"
             strokeWidth={2}
-            fill={`url(#grad-${chart.id})`}
+            fill="#10b981"
+            fillOpacity={0.14}
           />
         </AreaChart>
       </ResponsiveContainer>
@@ -127,10 +102,10 @@ function VolumeBarChart({ chart }: { chart: ChartPayload }) {
     <div className="h-52 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={chart.data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-          <XAxis dataKey="date" tick={{ fill: '#94a3b8', fontSize: 11 }} minTickGap={20} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#21242b" />
+          <XAxis dataKey="date" tick={{ fill: '#a1a1aa', fontSize: 11 }} minTickGap={20} />
           <YAxis
-            tick={{ fill: '#94a3b8', fontSize: 11 }}
+            tick={{ fill: '#a1a1aa', fontSize: 11 }}
             width={70}
             tickFormatter={(v) =>
               typeof v === 'number' && v >= 1_000_000
@@ -140,15 +115,8 @@ function VolumeBarChart({ chart }: { chart: ChartPayload }) {
                   : String(v)
             }
           />
-          <Tooltip
-            contentStyle={{
-              backgroundColor: '#0f172a',
-              borderColor: '#334155',
-              borderRadius: '0.5rem',
-              fontSize: '12px',
-            }}
-          />
-          <Bar dataKey="volume" name="Volume" fill="#38bdf8" radius={[3, 3, 0, 0]} />
+          <Tooltip contentStyle={tooltipStyle} />
+          <Bar dataKey="volume" name="Volume" fill="#10b981" fillOpacity={0.85} radius={[2, 2, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -162,17 +130,10 @@ function ComparisonChart({ chart }: { chart: ChartPayload }) {
       <div className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={chart.data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-            <XAxis dataKey="date" tick={{ fill: '#94a3b8', fontSize: 11 }} minTickGap={24} />
-            <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} unit="%" width={55} />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: '#0f172a',
-                borderColor: '#334155',
-                borderRadius: '0.5rem',
-                fontSize: '12px',
-              }}
-            />
+            <CartesianGrid strokeDasharray="3 3" stroke="#21242b" />
+            <XAxis dataKey="date" tick={{ fill: '#a1a1aa', fontSize: 11 }} minTickGap={24} />
+            <YAxis tick={{ fill: '#a1a1aa', fontSize: 11 }} unit="%" width={55} />
+            <Tooltip contentStyle={tooltipStyle} />
             <Legend />
             {chart.series_keys.map((key, idx) => (
               <Line
@@ -194,18 +155,11 @@ function ComparisonChart({ chart }: { chart: ChartPayload }) {
     <div className="h-56 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={chart.data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-          <XAxis dataKey="name" tick={{ fill: '#94a3b8', fontSize: 11 }} />
-          <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} unit="%" width={55} />
-          <Tooltip
-            contentStyle={{
-              backgroundColor: '#0f172a',
-              borderColor: '#334155',
-              borderRadius: '0.5rem',
-              fontSize: '12px',
-            }}
-          />
-          <Bar dataKey="return_pct" name="% Return" radius={[4, 4, 0, 0]}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#21242b" />
+          <XAxis dataKey="name" tick={{ fill: '#a1a1aa', fontSize: 11 }} />
+          <YAxis tick={{ fill: '#a1a1aa', fontSize: 11 }} unit="%" width={55} />
+          <Tooltip contentStyle={tooltipStyle} />
+          <Bar dataKey="return_pct" name="% Return" radius={[2, 2, 0, 0]}>
             {chart.data.map((entry, i) => {
               const val = Number(entry.return_pct ?? 0)
               return <Cell key={i} fill={val >= 0 ? '#10b981' : '#ef4444'} />
@@ -222,20 +176,13 @@ function MarketBreadthChart({ chart }: { chart: ChartPayload }) {
     <div className="h-52 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={chart.data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-          <XAxis dataKey="category" tick={{ fill: '#cbd5e1', fontSize: 12 }} />
-          <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} width={55} />
-          <Tooltip
-            contentStyle={{
-              backgroundColor: '#0f172a',
-              borderColor: '#334155',
-              borderRadius: '0.5rem',
-              fontSize: '12px',
-            }}
-          />
-          <Bar dataKey="count" name="Stocks" radius={[4, 4, 0, 0]}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#21242b" />
+          <XAxis dataKey="category" tick={{ fill: '#e4e4e7', fontSize: 12 }} />
+          <YAxis tick={{ fill: '#a1a1aa', fontSize: 11 }} width={55} />
+          <Tooltip contentStyle={tooltipStyle} />
+          <Bar dataKey="count" name="Stocks" radius={[2, 2, 0, 0]}>
             {chart.data.map((entry, idx) => (
-              <Cell key={idx} fill={String(entry.fill || '#38bdf8')} />
+              <Cell key={idx} fill={String(entry.fill || '#10b981')} />
             ))}
           </Bar>
         </BarChart>
@@ -254,34 +201,40 @@ function FiftyTwoWeekIndicator({ chart }: { chart: ChartPayload }) {
 
   return (
     <div className="space-y-3 pt-1">
-      <div className="flex items-center justify-between text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div>
-          <span className="text-slate-400">52W Low: </span>
-          <span className="font-semibold text-rose-300">{prefix}{low.toLocaleString('en-IN')}</span>
-          {row.low_date ? <span className="text-slate-500"> ({String(row.low_date)})</span> : null}
+          <span className="text-neutral-400">52W Low: </span>
+          <span className="font-mono font-medium text-rose-400">
+            {prefix}{low.toLocaleString('en-IN')}
+          </span>
+          {row.low_date ? <span className="text-neutral-500"> ({String(row.low_date)})</span> : null}
         </div>
         <div>
-          <span className="text-slate-400">Current: </span>
-          <span className="font-bold text-emerald-300">{prefix}{curr.toLocaleString('en-IN')}</span>
+          <span className="text-neutral-400">Current: </span>
+          <span className="font-mono font-semibold text-neutral-100">
+            {prefix}{curr.toLocaleString('en-IN')}
+          </span>
         </div>
         <div>
-          <span className="text-slate-400">52W High: </span>
-          <span className="font-semibold text-emerald-300">{prefix}{high.toLocaleString('en-IN')}</span>
-          {row.high_date ? <span className="text-slate-500"> ({String(row.high_date)})</span> : null}
+          <span className="text-neutral-400">52W High: </span>
+          <span className="font-mono font-medium text-accent-400">
+            {prefix}{high.toLocaleString('en-IN')}
+          </span>
+          {row.high_date ? <span className="text-neutral-500"> ({String(row.high_date)})</span> : null}
         </div>
       </div>
 
-      <div className="relative h-3 w-full rounded-full bg-surface-800 border border-surface-700 overflow-hidden">
+      <div className="relative h-2 w-full rounded bg-surface-800 border border-surface-700 overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-500"
+          className="h-full bg-accent-500"
           style={{ width: `${pos}%` }}
         />
       </div>
 
-      <div className="flex justify-between text-[11px] text-slate-400">
-        <span>Position in range: {pos.toFixed(1)}%</span>
-        <span>From 52W High: {String(row.from_52w_high_pct ?? 'N/A')}%</span>
-        <span>From 52W Low: +{String(row.from_52w_low_pct ?? 'N/A')}%</span>
+      <div className="flex flex-wrap justify-between gap-2 font-mono text-[11px] text-neutral-400">
+        <span>Position: {pos.toFixed(1)}%</span>
+        <span>From High: {String(row.from_52w_high_pct ?? 'N/A')}%</span>
+        <span>From Low: +{String(row.from_52w_low_pct ?? 'N/A')}%</span>
       </div>
     </div>
   )
@@ -297,41 +250,41 @@ function MoversTable({ chart }: { chart: ChartPayload }) {
       <div>
         <h5
           className={`mb-2 text-xs font-semibold uppercase tracking-wider ${
-            isGain ? 'text-emerald-400' : 'text-rose-400'
+            isGain ? 'text-accent-400' : 'text-rose-400'
           }`}
         >
           {title}
         </h5>
-        <div className="overflow-x-auto rounded-lg border border-surface-700/70">
+        <div className="overflow-x-auto rounded-md border border-surface-700 bg-surface-950">
           <table className="w-full text-left text-xs">
-            <thead className="bg-surface-950/80 text-slate-400">
+            <thead className="bg-surface-850 text-neutral-400">
               <tr>
-                <th className="px-2.5 py-1.5">Symbol</th>
-                <th className="px-2.5 py-1.5 text-right">LTP (₹)</th>
-                <th className="px-2.5 py-1.5 text-right">Prev (₹)</th>
-                <th className="px-2.5 py-1.5 text-right">% Chg</th>
-                <th className="px-2.5 py-1.5 text-right">Volume / Qty</th>
+                <th className="px-2.5 py-1.5 font-medium">Symbol</th>
+                <th className="px-2.5 py-1.5 text-right font-medium">LTP (₹)</th>
+                <th className="px-2.5 py-1.5 text-right font-medium">Prev (₹)</th>
+                <th className="px-2.5 py-1.5 text-right font-medium">% Chg</th>
+                <th className="px-2.5 py-1.5 text-right font-medium">Volume</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-surface-800">
+            <tbody className="divide-y divide-surface-800 font-mono">
               {rows.map((r, i) => {
                 const ltp = r.ltp ?? r.close ?? '-'
                 const prev = r.prev_price ?? r.prevClose ?? '-'
                 const pct = Number(r.perChange ?? r.pct_change ?? 0)
                 const qty = r.trade_quantity ?? r.volume ?? '-'
                 return (
-                  <tr key={i} className="hover:bg-surface-800/40">
-                    <td className="px-2.5 py-1.5 font-medium text-slate-100">{String(r.symbol || '')}</td>
-                    <td className="px-2.5 py-1.5 text-right text-slate-200">{String(ltp)}</td>
-                    <td className="px-2.5 py-1.5 text-right text-slate-400">{String(prev)}</td>
+                  <tr key={i} className="hover:bg-surface-850/70">
+                    <td className="px-2.5 py-1.5 font-sans font-medium text-neutral-100">{String(r.symbol || '')}</td>
+                    <td className="px-2.5 py-1.5 text-right text-neutral-200">{String(ltp)}</td>
+                    <td className="px-2.5 py-1.5 text-right text-neutral-400">{String(prev)}</td>
                     <td
                       className={`px-2.5 py-1.5 text-right font-semibold ${
-                        pct >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                        pct >= 0 ? 'text-accent-400' : 'text-rose-400'
                       }`}
                     >
                       {pct >= 0 ? `+${pct.toFixed(2)}%` : `${pct.toFixed(2)}%`}
                     </td>
-                    <td className="px-2.5 py-1.5 text-right text-slate-300">{String(qty)}</td>
+                    <td className="px-2.5 py-1.5 text-right text-neutral-300">{String(qty)}</td>
                   </tr>
                 )
               })}

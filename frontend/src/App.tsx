@@ -4,7 +4,6 @@ import {
   ArrowUp,
   ChevronRight,
   Menu,
-  Sparkles,
   Square,
 } from 'lucide-react'
 import { ChatMessage } from './components/ChatMessage'
@@ -40,32 +39,32 @@ import type {
 const STARTER_PROMPTS = [
   {
     badge: 'cm-market',
-    title: 'Live Quote & Day Performance',
+    title: 'Live Quote & Intraday Performance',
     prompt: 'What is the current price of TCS and how is it performing today?',
   },
   {
     badge: 'cm-market',
-    title: 'Today’s Top Movers',
+    title: 'Intraday Market Movers',
     prompt: "Show today's top 10 gainers and top 10 losers on NSE.",
   },
   {
     badge: 'nse-bhavcopy',
-    title: '5-Year Stock Comparison',
+    title: 'Multi-Year Equity Comparison',
     prompt: 'Compare Infosys (INFY) and Wipro (WIPRO) performance over the last 2 years.',
   },
   {
     badge: 'nse-bhavcopy',
-    title: 'Market Breadth & Mood',
+    title: 'Market Breadth & Volume Leaders',
     prompt: 'Analyze the latest NSE market breadth and volume leaders.',
   },
   {
-    badge: 'Both Servers',
-    title: 'Mixed Live + Historical Analysis',
+    badge: 'cm-market + nse-bhavcopy',
+    title: 'Live Quote vs 52-Week Range',
     prompt: "Compare today's RELIANCE price against its 52-week high/low and recent historical volume trend.",
   },
   {
     badge: 'nse-bhavcopy',
-    title: 'Historical Closing Price',
+    title: 'Historical EOD Closing Price',
     prompt: "What was Reliance's closing price on 12 December 2024?",
   },
 ]
@@ -384,7 +383,7 @@ export function App() {
   }, [messages])
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-surface-950 text-slate-100">
+    <div className="flex h-screen w-screen overflow-hidden bg-surface-950 text-neutral-100">
       {/* Desktop Sidebar */}
       <div
         className={`hidden md:flex h-full overflow-hidden transition-all duration-200 ${
@@ -446,16 +445,16 @@ export function App() {
             <button
               type="button"
               onClick={() => setMobileSidebarOpen(true)}
-              className="md:hidden rounded-lg border border-surface-800 bg-surface-900 p-1.5 text-slate-400 hover:bg-surface-800 hover:text-slate-100 transition"
+              className="md:hidden rounded-md border border-surface-700 bg-surface-900 p-1.5 text-neutral-400 hover:bg-surface-800 hover:text-neutral-100 transition-colors"
               title="Open sidebar"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-4 w-4" />
             </button>
             {sidebarCollapsed && (
               <button
                 type="button"
                 onClick={() => setSidebarCollapsed(false)}
-                className="hidden md:inline-flex items-center justify-center rounded-lg border border-surface-800 bg-surface-900 p-1.5 text-slate-400 hover:bg-surface-800 hover:text-slate-100 transition"
+                className="hidden md:inline-flex items-center justify-center rounded-md border border-surface-700 bg-surface-900 p-1.5 text-neutral-400 hover:bg-surface-800 hover:text-neutral-100 transition-colors"
                 title="Expand sidebar"
                 aria-label="Expand sidebar"
               >
@@ -467,21 +466,21 @@ export function App() {
 
         {/* Top Header (shown during active chat only) */}
         {messages.length > 0 && (
-          <header className="flex items-center justify-between border-b border-surface-800 bg-surface-950/90 px-4 py-2.5 backdrop-blur">
+          <header className="flex items-center justify-between border-b border-surface-800 bg-surface-950 px-4 py-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileSidebarOpen(true)}
-                className="md:hidden rounded-lg border border-surface-800 bg-surface-900 p-1.5 text-slate-400 hover:bg-surface-800 hover:text-slate-100 transition"
+                className="md:hidden rounded-md border border-surface-700 bg-surface-900 p-1.5 text-neutral-400 hover:bg-surface-800 hover:text-neutral-100 transition-colors"
                 title="Open sidebar"
               >
-                <Menu className="h-5 w-5" />
+                <Menu className="h-4 w-4" />
               </button>
               {sidebarCollapsed && (
                 <button
                   type="button"
                   onClick={() => setSidebarCollapsed(false)}
-                  className="hidden md:inline-flex items-center justify-center rounded-lg border border-surface-800 bg-surface-900 p-1.5 text-slate-400 hover:bg-surface-800 hover:text-slate-100 transition"
+                  className="hidden md:inline-flex items-center justify-center rounded-md border border-surface-700 bg-surface-900 p-1.5 text-neutral-400 hover:bg-surface-800 hover:text-neutral-100 transition-colors"
                   title="Expand sidebar"
                   aria-label="Expand sidebar"
                 >
@@ -491,9 +490,9 @@ export function App() {
               <img
                 src="/nse-neo-icon.png"
                 alt="NSE Neo"
-                className="h-6 w-6 object-contain"
+                className="h-5 w-5 object-contain"
               />
-              <h1 className="text-sm font-semibold text-slate-100 truncate">
+              <h1 className="text-sm font-semibold text-neutral-100 truncate">
                 {conversations.find((c) => c.id === activeConversationId)?.title ||
                   'Curious about Indian Stock Market?'}
               </h1>
@@ -541,41 +540,31 @@ export function App() {
         <div className="flex-1 overflow-y-auto px-4 py-5">
           <div className="mx-auto max-w-4xl space-y-6">
             {messages.length === 0 ? (
-              <div className="py-4 space-y-6">
-                <div className="text-center space-y-3">
+              <div className="py-6 space-y-7">
+                <div className="text-center space-y-2.5">
                   <img
                     src="/nse-neo-logo.png"
                     alt="NSE Neo"
-                    className="mx-auto h-24 w-auto drop-shadow-[0_4px_20px_rgba(16,185,129,0.18)]"
+                    className="mx-auto h-24 w-auto"
                   />
-                  <p className="mx-auto max-w-xl text-sm text-slate-400">
-                    Ask natural-language questions about Indian equities, indices, SME listings, and historical trends. Powered directly by NSE’s official MCP servers: <span className="text-sky-300 font-medium">cm-market</span> and <span className="text-amber-300 font-medium">nse-bhavcopy</span>.
+                  <p className="mx-auto max-w-lg text-xs text-neutral-400">
+                    Query live NSE quotes, historical OHLCV, market breadth, and index trends via official MCP feeds.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {STARTER_PROMPTS.map((item, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => setInput(item.prompt)}
-                      className="flex flex-col items-start justify-between rounded-xl border border-surface-800 bg-surface-900/80 p-3.5 text-left hover:border-emerald-500/50 hover:bg-surface-900 transition"
+                      className="flex flex-col items-start rounded-md border border-surface-700 bg-surface-900 px-3.5 py-2.5 text-left hover:border-accent-500/60 hover:bg-surface-850 transition-colors"
                     >
-                      <div className="w-full flex items-center justify-between mb-1.5">
-                        <span
-                          className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${item.badge === 'cm-market'
-                            ? 'bg-sky-500/15 text-sky-300'
-                            : item.badge === 'nse-bhavcopy'
-                              ? 'bg-amber-500/15 text-amber-300'
-                              : 'bg-emerald-500/15 text-emerald-300'
-                            }`}
-                        >
-                          {item.badge}
-                        </span>
-                        <Sparkles className="h-3.5 w-3.5 text-slate-500" />
+                      <div className="flex w-full items-center justify-between gap-2 mb-1">
+                        <span className="text-xs font-medium text-neutral-100">{item.title}</span>
+                        <span className="font-mono text-[10px] text-neutral-500">{item.badge}</span>
                       </div>
-                      <div className="text-xs font-semibold text-slate-200 mb-1">{item.title}</div>
-                      <div className="text-xs text-slate-400 line-clamp-2">{item.prompt}</div>
+                      <div className="text-xs text-neutral-400 line-clamp-1">{item.prompt}</div>
                     </button>
                   ))}
                 </div>
@@ -600,7 +589,7 @@ export function App() {
         {/* Input Composer */}
         <div className="border-t border-surface-800 bg-surface-950 px-4 py-3">
           <form onSubmit={handleSubmit} className="mx-auto max-w-4xl">
-            <div className="flex items-end gap-2 rounded-2xl border border-surface-700 bg-surface-900 p-2 focus-within:border-emerald-500/70 transition">
+            <div className="flex items-end gap-2 rounded-lg border border-surface-700 bg-surface-900 p-2 focus-within:border-accent-500 transition-colors">
               <textarea
                 rows={1}
                 value={input}
@@ -612,30 +601,30 @@ export function App() {
                   }
                 }}
                 placeholder="Ask about any NSE stock, index, top gainers/losers, historical trends, or market breadth..."
-                className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent px-2.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none"
+                className="max-h-40 min-h-[38px] flex-1 resize-none bg-transparent px-2.5 py-1.5 text-sm text-neutral-100 placeholder-neutral-500 focus:outline-none"
               />
 
               {isStreaming ? (
                 <button
                   type="button"
                   onClick={handleStop}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white hover:bg-rose-500 transition"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-rose-600 text-neutral-50 hover:bg-rose-500 transition-colors"
                   title="Stop generation"
                 >
-                  <Square className="h-4 w-4 fill-current" />
+                  <Square className="h-3.5 w-3.5 fill-current" />
                 </button>
               ) : (
                 <button
                   type="submit"
                   disabled={!input.trim()}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-40 disabled:hover:bg-emerald-600 transition"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent-600 text-neutral-50 hover:bg-accent-500 disabled:opacity-40 disabled:hover:bg-accent-600 transition-colors"
                   title="Send message"
                 >
                   <ArrowUp className="h-4 w-4" />
                 </button>
               )}
             </div>
-            <div className="mt-1.5 flex items-center justify-between px-1 text-[11px] text-slate-500">
+            <div className="mt-1.5 flex items-center justify-between px-1 text-[11px] text-neutral-500">
               <span>
                 Use for educational & research purpose only. Expect delay of 1-3 minutes in intraday market data.
               </span>
