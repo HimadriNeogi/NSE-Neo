@@ -10,6 +10,7 @@ import { ChatMessage } from './components/ChatMessage'
 import { MCPToolsModal } from './components/MCPToolsModal'
 import { SettingsModal } from './components/SettingsModal'
 import { Sidebar } from './components/Sidebar'
+import { Snowfall } from './components/Snowfall'
 import {
   deleteConversation,
   fetchHealth,
@@ -35,6 +36,8 @@ import type {
   ServerName,
   ToolExecutionRecord,
 } from './types'
+
+const SNOWFALL_ENABLED = (import.meta.env.VITE_SNOWFALL_ENABLED ?? 'true') === 'true'
 
 const STARTER_PROMPTS = [
   {
@@ -384,6 +387,7 @@ export function App() {
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-surface-950 text-neutral-100">
+      {SNOWFALL_ENABLED && <Snowfall />}
       {/* Desktop Sidebar */}
       <div
         className={`hidden md:flex h-full overflow-hidden transition-all duration-200 ${
